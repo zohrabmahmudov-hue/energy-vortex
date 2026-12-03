@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENERGY VORTEX 3D</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    background: #02010b;
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    display: block;
+}
+
+.title {
+    position: absolute;
+    top: 35px;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 30px;
+    letter-spacing: 9px;
+    text-shadow: 0 0 20px #a020f0;
+    pointer-events: none;
+}
+
+.subtitle {
+    position: absolute;
+    top: 82px;
+    width: 100%;
+    text-align: center;
+    color: #a99acb;
+    font-size: 11px;
+    letter-spacing: 5px;
+    pointer-events: none;
+}
+
+.info {
+    position: absolute;
+    bottom: 30px;
+    width: 100%;
+    text-align: center;
+    color: #9b82c9;
+    font-size: 12px;
+    letter-spacing: 3px;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="title">ENERGY VORTEX</div>
+<div class="subtitle">DIMENSIONAL ENERGY CORE</div>
+<div class="info">MOVE MOUSE • CLICK TO EXPLODE</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x02010b);
+scene.fog = new THREE.FogExp2(0x02010b, 0.035);
+
+const camera = new THREE.PerspectiveCamera(
+    65,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+
+camera.position.set(0, 2, 13);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+document.body.appendChild(renderer.domElement);
+
+// LIGHTS
+
+const ambient = new THREE.AmbientLight(0x6655aa, 1.5);
+scene.add(ambient);
+
+const purpleLight = new THREE.PointLight(0x8b00ff, 100, 30);
+purpleLight.position.set(0, 2, 0);
+scene.add(purpleLight);
+
+const blueLight = new THREE.PointLight(0x0088ff, 80, 25);
+blueLight.position.set(-5, 0, 3);
+scene.add(blueLight);
+
+// ENERGY CORE
+
+const core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.25, 5),
+    new THREE.MeshBasicMaterial({
+        color: 0x8c00ff,
+        wireframe: true
+    })
+);
+
+scene.add(core);
+
+const innerCore = new THREE.Mesh(
+    new THREE.SphereGeometry(0.65, 32, 32),
+    new THREE.MeshBasicMaterial({
+        color: 0x16002f
+    })
+);
+
+scene.add(innerCore);
+
+// PARTICLES
+
+const particleCount = 7000;
+const positions = new Float32Array(particleCount * 3);
+const colors = new Float32Array(particleCount * 3);
+
+const particles = new THREE.BufferGeometry();
+
+const color = new THREE.Color();
+
+for (let i = 0; i < particleCount; i++) {
+
+    const t = Math.random() * Math.PI * 14;
+    const radius = 1.5 + Math.random() * 4.5;
+    const spread = (Math.random() - 0.5) * 2;
+
+    positions[i * 3] =
+        Math.cos(t) * radius;
+
+    positions[i * 3 + 1] =
+        spread + Math.sin(t * 0.5) * 1.5;
+
+    positions[i * 3 + 2] =
+        Math.sin(t) * radius;
+
+    const hue = 0.65 + Math.random() * 0.23;
+
+    color.setHSL(hue, 1, 0.6);
+
+    colors[i * 3] = color.r;
+    colors[i * 3 + 1] = color.g;
+    colors[i * 3 + 2] = color.b;
+}
+
+particles.setAttribute(
+    'position',
+    new THREE.BufferAttribute(positions, 3)
+);
+
+particles.setAttribute(
+    'color',
+    new THREE.BufferAttribute(colors, 3)
+);
+
+const particleMaterial = new THREE.PointsMaterial({
+    size: 0.045,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+});
+
+const vortex = new THREE.Points(
+    particles,
+    particleMaterial
+);
+
+scene.add(vortex);
+
+// ENERGY RINGS
+
+const rings = [];
+
+for (let i = 0; i < 9; i++) {
+
+    const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(
+            2 + i * 0.35,
+            0.012,
+            8,
+            160
+        ),
+        new THREE.MeshBasicMaterial({
+            color: i % 2 === 0 ? 0x9b00ff : 0x0088ff,
+            transparent: true,
+            opacity: 0.45
+        })
+    );
+
+    ring.rotation.x = Math.random() * Math.PI;
+    ring.rotation.y = Math.random() * Math.PI;
+
+    scene.add(ring);
+    rings.push(ring);
+}
+
+// EXPLOSION PARTICLES
+
+let explosionParticles = [];
+
+function explode() {
+
+    for (let i = 0; i < 450; i++) {
+
+        const geometry =
+            new THREE.SphereGeometry(0.035, 6, 6);
+
+        const material =
+            new THREE.MeshBasicMaterial({
+                color: Math.random() > 0.5
+                    ? 0x00ccff
+                    : 0xff00ff
+            });
+
+        const particle = new THREE.Mesh(
+            geometry,
+            material
+        );
+
+        particle.position.set(0, 0, 0);
+
+        particle.userData.velocity = new THREE.Vector3(
+            (Math.random() - 0.5) * 0.5,
+            (Math.random() - 0.5) * 0.5,
+            (Math.random() - 0.5) * 0.5
+        );
+
+        scene.add(particle);
+        explosionParticles.push(particle);
+    }
+}
+
+window.addEventListener('click', explode);
+
+// MOUSE MOVEMENT
+
+let mouseX = 0;
+let mouseY = 0;
+
+window.addEventListener('mousemove', (event) => {
+
+    mouseX = (event.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (event.clientY / window.innerHeight - 0.5) * 2;
+
+});
+
+// ANIMATION
+
+const clock = new THREE.Clock();
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    const time = clock.getElapsedTime();
+
+    core.rotation.x += 0.003;
+    core.rotation.y += 0.006;
+
+    core.scale.setScalar(
+        1 + Math.sin(time * 3) * 0.08
+    );
+
+    innerCore.scale.setScalar(
+        1 + Math.sin(time * 4) * 0.12
+    );
+
+    vortex.rotation.y += 0.004;
+    vortex.rotation.z += 0.001;
+
+    rings.forEach((ring, index) => {
+
+        ring.rotation.x += 0.002 * (index + 1);
+        ring.rotation.y += 0.0015;
+
+        ring.scale.setScalar(
+            1 + Math.sin(time * 2 + index) * 0.04
+        );
+
+    });
+
+    camera.position.x +=
+        (mouseX * 1.5 - camera.position.x) * 0.025;
+
+    camera.position.y +=
+        (-mouseY * 1.5 + 2 - camera.position.y) * 0.025;
+
+    camera.lookAt(0, 0, 0);
+
+    explosionParticles.forEach((p) => {
+
+        p.position.add(p.userData.velocity);
+
+        p.userData.velocity.multiplyScalar(0.985);
+
+    });
+
+    if (explosionParticles.length > 0) {
+
+        explosionParticles = explosionParticles.filter(p => {
+
+            if (p.position.length() > 12) {
+                scene.remove(p);
+                p.geometry.dispose();
+                p.material.dispose();
+                return false;
+            }
+
+            return true;
+        });
+    }
+
+    purpleLight.intensity =
+        100 + Math.sin(time * 4) * 30;
+
+    blueLight.intensity =
+        80 + Math.cos(time * 3) * 25;
+
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// RESPONSIVE
+
+window.addEventListener('resize', () => {
+
+    camera.aspect =
+        window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+});
+</script>
+
+</body>
+</html>
